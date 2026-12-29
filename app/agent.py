@@ -9,7 +9,7 @@ from app.tool_schemas import TOOLS
 from app.tools import create_payment_plan, get_balance, get_transactions
 from app.money import present
 
-CUSTOMER_ID = "C001"
+
 MAX_STEPS = 5
 STEP_LIMIT_MESSAGE = "İsteğinizi tamamlayamadım. Lütfen daha basit bir şekilde sorun."
 
@@ -35,7 +35,7 @@ def run_tool(name, args, customer_id):
     return {"ok": False, "error": "UNKNOWN_TOOL"}
 
 
-def answer(client, message):
+def answer(client, message, customer_id):
     config = types.GenerateContentConfig(
         tools=[TOOLS], system_instruction=SYSTEM_PROMPT
     )
@@ -52,7 +52,7 @@ def answer(client, message):
 
         results = []
         for call in response.function_calls:
-            result = run_tool(call.name, call.args, CUSTOMER_ID)
+            result = run_tool(call.name, call.args, customer_id)
             print("TOOL:", call.name, call.args, "->", result)
             reply = types.FunctionResponse(
                 id=call.id, name=call.name, response=present(result)
@@ -67,4 +67,6 @@ def answer(client, message):
 
 if __name__ == "__main__":
     load_dotenv()
-    print(answer(genai.Client(), sys.argv[1]))
+    customer_id = sys.argv[1]
+    message = sys.argv[2]
+    print(answer(genai.Client(), message, customer_id))
