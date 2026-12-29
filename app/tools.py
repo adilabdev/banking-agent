@@ -30,3 +30,15 @@ def get_transactions(customer_id, limit=5):
     history = TRANSACTIONS.get(customer_id, [])
     newest_first = sorted(history, key=lambda item: item["date"], reverse=True)
     return {"ok": True, "transactions": newest_first[:limit]}
+
+
+
+def create_payment_plan(amount_minor, months):
+    if type(months) is not int or not 1 <= months <= MAX_MONTHS:
+        return {"ok": False, "error": "INVALID_MONTHS"}
+    if type(amount_minor) is not int or amount_minor < months:
+        return {"ok": False, "error": "INVALID_AMOUNT"}
+    base, remainder = divmod(amount_minor, months)
+    installments = [base] * months
+    installments[-1] += remainder
+    return {"ok": True, "installments_minor": installments}
