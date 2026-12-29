@@ -10,6 +10,8 @@ from app.tools import create_payment_plan, get_balance, get_transactions
 from app.money import present
 
 CUSTOMER_ID = "C001"
+MAX_STEPS = 5
+STEP_LIMIT_MESSAGE = "İsteğinizi tamamlayamadım. Lütfen daha basit bir şekilde sorun."
 
 SYSTEM_PROMPT = (
     "You are a banking assistant. Always answer in Turkish. "
@@ -38,27 +40,29 @@ def answer(client, message):
         tools=[TOOLS], system_instruction=SYSTEM_PROMPT
     )
     history = [types.Content(role="user", parts=[types.Part(text=message)])]
-    response = client.models.generate_content(
-        model=MODEL, contents=history, config=config
-    )
-    if not response.function_calls:
-        return response.text
 
-    results = []
-    for call in response.function_calls:
-        result = run_tool(call.name, call.args, CUSTOMER_ID)
-        print("TOOL:", call.name, call.args, "->", result)
-        reply = types.FunctionResponse(
-            id=call.id, name=call.name, response=present(result)
+    for step in range(MAX_STEPS):
+        response = client.models.generate_content(
+            model=MODEL, contents=history, config=config
         )
-        results.append(types.Part(function_response=reply))
+        if not response.function_calls:
+            return response.text
+        if step == MAX_STEPS - 1:
+            break
 
-    history.append(response.candidates[0].content)
-    history.append(types.Content(role="user", parts=results))
-    final = client.models.generate_content(
-        model=MODEL, contents=history, config=config
-    )
-    return final.text
+        results = []
+        for call in response.function_calls:
+            result = run_tool(call.name, call.args, CUSTOMER_ID)
+            print("TOOL:", call.name, call.args, "->", result)
+            reply = types.FunctionResponse(
+                id=call.id, name=call.name, response=present(result)
+            )
+            results.append(types.Part(function_response=reply))
+
+        history.append(response.candidates[0].content)
+        history.append(types.Content(role="user", parts=results))
+
+    return STEP_LIMIT_MESSAGE
 
 
 if __name__ == "__main__":
