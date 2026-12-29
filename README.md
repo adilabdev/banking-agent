@@ -25,10 +25,16 @@ pytest -v
 
 ## Evaluation
 
-| Set | Before the prompt fix | After |
+| Set | First run | Latest run |
 | --- | --- | --- |
-| Main scenarios (30) | 27 passed | 29 passed |
-| Held-out scenarios (5) | 1 passed | 5 passed |
+| Main scenarios (30) | 27 passed | 30 passed |
+| Held-out scenarios (5) | 1 passed | 4 passed |
 
-The remaining failure was an over-strict scenario, corrected afterwards.
-The sets are small and each result comes from a single run, so read them as a signal, not a guarantee.
+Fixes along the way:
+
+- The model invented missing payment plan values, fixed in the prompt and tool description
+- The model turned "2500,5" into 2500.05, fixed by parsing amounts in code
+- Some scenarios were too strict and were relaxed to allow reading data before asking
+- One held-out case still fails at times: the model sends a placeholder month count, which the code rejects
+
+The sets are small and results vary between runs, so read them as a signal, not a guarantee.

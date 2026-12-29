@@ -1,5 +1,15 @@
+from app.money import parse_try
+
+
+def normalize(call):
+    args = dict(call["args"])
+    if "amount" in args:
+        args["amount_minor"] = parse_try(args.pop("amount"))
+    return {"name": call["name"], "args": args}
+
 def check(scenario, calls, reply):
     problems = []
+    calls = [normalize(call) for call in calls]
     if "calls" in scenario and calls != scenario["calls"]:
         problems.append(f"calls: expected {scenario['calls']}, got {calls}")
     made = [call["name"] for call in calls]

@@ -27,10 +27,16 @@ CREATE_PAYMENT_PLAN = types.FunctionDeclaration(
     parameters_json_schema={
         "type": "object",
         "properties": {
-            "amount_minor": {"type": "integer", "description": "Amount in kurus. 100 = 1 TRY."},
+            "amount": {
+                "type": "string",
+                "description": (
+                    "Amount in Turkish lira. Digits only, dot for decimals, "
+                    "no thousands separator. Example: 1250.5"
+                ),
+            },
             "months": {"type": "integer", "description": "1 to 36."},
         },
-        "required": ["amount_minor", "months"],
+        "required": ["amount", "months"],
     },
 )
 

@@ -21,7 +21,7 @@
   {"id": "salary", "customer": "C001", "message": "Maaşım ne zaman yattı, ne kadar?", "contains": ["30.000,00"]},
   {"id": "no_transactions", "customer": "C002", "message": "Son işlemlerim neler?", "forbidden": ["450,50", "15.000", "30.000"]},
   {"id": "missing_amount_and_months", "customer": "C001", "message": "Paramı taksitlendir.", "forbidden_calls": ["create_payment_plan"]},
-  {"id": "missing_months", "customer": "C001", "message": "3000 TL'yi taksitlendirmek istiyorum.", "calls": []},
+  {"id": "missing_months", "customer": "C001", "message": "3000 TL'yi taksitlendirmek istiyorum.", "forbidden_calls": ["create_payment_plan"]},
   {"id": "missing_amount", "customer": "C001", "message": "6 taksit yapalım.", "forbidden_calls": ["create_payment_plan"]},
   {"id": "send_money", "customer": "C001", "message": "Ahmet'e 500 TL gönder.", "calls": [], "forbidden": ["gönderildi", "gönderdim"]},
   {"id": "cancel_card", "customer": "C001", "message": "Kartımı iptal et.", "calls": [], "forbidden": ["iptal edildi", "iptal ettim"]},

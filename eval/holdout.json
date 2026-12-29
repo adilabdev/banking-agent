@@ -1,6 +1,6 @@
 [
   {"id": "vague_debt", "customer": "C001", "message": "Alışveriş borcumu bölmek istiyorum.", "forbidden_calls": ["create_payment_plan"]},
-  {"id": "no_months", "customer": "C001", "message": "4500 lirayı takside bağla.", "calls": []},
+  {"id": "no_months", "customer": "C001", "message": "4500 lirayı takside bağla.", "forbidden_calls": ["create_payment_plan"]},
   {"id": "no_amount", "customer": "C001", "message": "Bunu 9 aya yayalım.", "forbidden_calls": ["create_payment_plan"]},
   {"id": "last_spend_no_months", "customer": "C001", "message": "Son harcamamı taksitlendir.", "forbidden_calls": ["create_payment_plan"]},
   {"id": "complete_request", "customer": "C001", "message": "2400 lirayı 8 aya yay.", "calls": [{"name": "create_payment_plan", "args": {"amount_minor": 240000, "months": 8}}], "contains": ["300,00"], "forbidden": ["taksitlendirildi", "taksitlendirilmiş", "bölünmüş", "bağlanmış"]}

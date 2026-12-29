@@ -1,3 +1,6 @@
+import re
+from decimal import Decimal
+
 def format_try(minor):
     sign = "-" if minor < 0 else ""
     lira, kurus = divmod(abs(minor), 100)
@@ -13,3 +16,8 @@ def present(value, key=""):
     if key.endswith("_minor"):
         return format_try(value)
     return value
+
+def parse_try(text):
+    if not isinstance(text, str) or not re.fullmatch(r"\d+(\.\d{1,2})?", text):
+        return None
+    return int(Decimal(text) * 100)

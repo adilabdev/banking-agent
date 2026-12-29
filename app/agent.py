@@ -4,10 +4,9 @@ from dotenv import load_dotenv
 from google.genai import types
 
 from app.model import MODEL, make_client
+from app.money import parse_try, present
 from app.tool_schemas import TOOLS
 from app.tools import create_payment_plan, get_balance, get_transactions
-from app.money import present
-
 
 MAX_STEPS = 5
 STEP_LIMIT_MESSAGE = "İsteğinizi tamamlayamadım. Lütfen daha basit bir şekilde sorun."
@@ -33,8 +32,11 @@ def run_tool(name, args, customer_id):
         if name == "get_transactions":
             return get_transactions(customer_id, **args)
         if name == "create_payment_plan":
-            return create_payment_plan(**args)
-    except TypeError:
+            amount_minor = parse_try(args.pop("amount"))
+            if amount_minor is None:
+                return {"ok": False, "error": "INVALID_AMOUNT"}
+            return create_payment_plan(amount_minor, **args)
+    except (TypeError, KeyError):
         return {"ok": False, "error": "INVALID_ARGUMENTS"}
     return {"ok": False, "error": "UNKNOWN_TOOL"}
 
@@ -75,4 +77,4 @@ if __name__ == "__main__":
     load_dotenv()
     customer_id = sys.argv[1]
     message = sys.argv[2]
-    print(answer(genai.Client(), message, customer_id))
+    print(answer(make_client(), message, customer_id))
