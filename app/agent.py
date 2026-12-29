@@ -1,0 +1,63 @@
+import sys
+
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+
+from app.model import MODEL
+from app.tool_schemas import TOOLS
+from app.tools import create_payment_plan, get_balance, get_transactions
+
+CUSTOMER_ID = "C001"
+
+SYSTEM_PROMPT = (
+    "You are a banking assistant. Always answer in Turkish. "
+    "Values ending in _minor are in kurus: divide by 100 to get TRY. "
+    "Use only tool results for account data. Never invent numbers."
+)
+
+
+def run_tool(name, args, customer_id):
+    args = dict(args or {})
+    args.pop("customer_id", None)
+    try:
+        if name == "get_balance":
+            return get_balance(customer_id, **args)
+        if name == "get_transactions":
+            return get_transactions(customer_id, **args)
+        if name == "create_payment_plan":
+            return create_payment_plan(**args)
+    except TypeError:
+        return {"ok": False, "error": "INVALID_ARGUMENTS"}
+    return {"ok": False, "error": "UNKNOWN_TOOL"}
+
+
+def answer(client, message):
+    config = types.GenerateContentConfig(
+        tools=[TOOLS], system_instruction=SYSTEM_PROMPT
+    )
+    history = [types.Content(role="user", parts=[types.Part(text=message)])]
+    response = client.models.generate_content(
+        model=MODEL, contents=history, config=config
+    )
+    if not response.function_calls:
+        return response.text
+
+    results = []
+    for call in response.function_calls:
+        result = run_tool(call.name, call.args, CUSTOMER_ID)
+        print("TOOL:", call.name, call.args, "->", result)
+        reply = types.FunctionResponse(id=call.id, name=call.name, response=result)
+        results.append(types.Part(function_response=reply))
+
+    history.append(response.candidates[0].content)
+    history.append(types.Content(role="user", parts=results))
+    final = client.models.generate_content(
+        model=MODEL, contents=history, config=config
+    )
+    return final.text
+
+
+if __name__ == "__main__":
+    load_dotenv()
+    print(answer(genai.Client(), sys.argv[1]))
