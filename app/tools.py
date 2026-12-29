@@ -1,7 +1,18 @@
 # Money is stored in minor units: 100 = 1 TRY
 ACCOUNTS = {
     "C001": {"name": "Test Customer", "balance_minor": 1_250_000},
+    "C002": {"name": "Second Customer", "balance_minor": 50_000},
 }
+
+TRANSACTIONS = {
+    "C001": [
+        {"date": "2026-12-01", "description": "Salary", "amount_minor": 3_000_000},
+        {"date": "2026-12-03", "description": "Rent", "amount_minor": -1_500_000},
+        {"date": "2026-12-05", "description": "Groceries", "amount_minor": -45_050},
+    ],
+}
+
+MAX_LIMIT = 20
 
 
 def get_balance(customer_id):
@@ -9,3 +20,13 @@ def get_balance(customer_id):
     if account is None:
         return {"ok": False, "error": "CUSTOMER_NOT_FOUND"}
     return {"ok": True, "balance_minor": account["balance_minor"]}
+
+
+def get_transactions(customer_id, limit=5):
+    if customer_id not in ACCOUNTS:
+        return {"ok": False, "error": "CUSTOMER_NOT_FOUND"}
+    if type(limit) is not int or not 1 <= limit <= MAX_LIMIT:
+        return {"ok": False, "error": "INVALID_LIMIT"}
+    history = TRANSACTIONS.get(customer_id, [])
+    newest_first = sorted(history, key=lambda item: item["date"], reverse=True)
+    return {"ok": True, "transactions": newest_first[:limit]}
