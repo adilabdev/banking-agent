@@ -1,10 +1,9 @@
 import sys
 
 from dotenv import load_dotenv
-from google import genai
 from google.genai import types
 
-from app.model import MODEL
+from app.model import MODEL, make_client
 from app.tool_schemas import TOOLS
 from app.tools import create_payment_plan, get_balance, get_transactions
 from app.money import present

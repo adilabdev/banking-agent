@@ -3,7 +3,7 @@ import time
 from pathlib import Path
 
 from dotenv import load_dotenv
-from google import genai
+from app.model import make_client
 
 from app.agent import answer
 from eval.checks import check
@@ -14,7 +14,7 @@ DELAY_SECONDS = 10
 
 def main():
     load_dotenv()
-    client = genai.Client()
+    client = make_client()
     scenarios = json.loads(SCENARIOS.read_text(encoding="utf-8"))
     passed = failed = errors = 0
 
