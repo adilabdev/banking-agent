@@ -13,7 +13,7 @@ TRANSACTIONS = {
 }
 
 MAX_LIMIT = 20
-
+MAX_MONTHS = 36
 
 def get_balance(customer_id):
     account = ACCOUNTS.get(customer_id)
@@ -42,3 +42,4 @@ def create_payment_plan(amount_minor, months):
     installments = [base] * months
     installments[-1] += remainder
     return {"ok": True, "installments_minor": installments}
+
