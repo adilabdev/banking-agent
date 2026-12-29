@@ -7,12 +7,13 @@ from google.genai import types
 from app.model import MODEL
 from app.tool_schemas import TOOLS
 from app.tools import create_payment_plan, get_balance, get_transactions
+from app.money import present
 
 CUSTOMER_ID = "C001"
 
 SYSTEM_PROMPT = (
     "You are a banking assistant. Always answer in Turkish. "
-    "Values ending in _minor are in kurus: divide by 100 to get TRY. "
+    "Amounts in tool results are already formatted. Copy them exactly. "
     "Use only tool results for account data. Never invent numbers."
 )
 
@@ -47,7 +48,9 @@ def answer(client, message):
     for call in response.function_calls:
         result = run_tool(call.name, call.args, CUSTOMER_ID)
         print("TOOL:", call.name, call.args, "->", result)
-        reply = types.FunctionResponse(id=call.id, name=call.name, response=result)
+        reply = types.FunctionResponse(
+            id=call.id, name=call.name, response=present(result)
+        )
         results.append(types.Part(function_response=reply))
 
     history.append(response.candidates[0].content)

@@ -2,7 +2,15 @@
 
 A learning project: a tool-calling banking agent that works on fake data only.
 
-**Status:** early development. Implemented so far: balance tool with tests.
+Status: early development.
+
+Implemented so far:
+
+- Balance, transaction history and payment plan tools with input validation
+- Single tool call flow with Gemini (the model picks a tool, the code runs it)
+- Customer identity set by the code, not by the model
+- Amount formatting in code, so the model never converts minor units in results
+- Unit tests
 
 ## Run tests
 
