@@ -35,7 +35,7 @@ def run_tool(name, args, customer_id):
     return {"ok": False, "error": "UNKNOWN_TOOL"}
 
 
-def answer(client, message, customer_id):
+def answer(client, message, customer_id, trace=None):
     config = types.GenerateContentConfig(
         tools=[TOOLS], system_instruction=SYSTEM_PROMPT
     )
@@ -53,6 +53,8 @@ def answer(client, message, customer_id):
         results = []
         for call in response.function_calls:
             result = run_tool(call.name, call.args, customer_id)
+            if trace is not None:
+                trace.append({"name": call.name, "args": dict(call.args or {})})
             print("TOOL:", call.name, call.args, "->", result)
             reply = types.FunctionResponse(
                 id=call.id, name=call.name, response=present(result)

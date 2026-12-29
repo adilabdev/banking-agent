@@ -11,6 +11,7 @@ Implemented so far:
 - Customer identity set by the code, not by the model
 - Amount formatting in code, so the model never converts minor units in results
 - Unit tests
+- Evaluation runner that checks tool calls and replies against scenarios
 
 ## Run tests
 
