@@ -19,7 +19,11 @@ GET_TRANSACTIONS = types.FunctionDeclaration(
 
 CREATE_PAYMENT_PLAN = types.FunctionDeclaration(
     name="create_payment_plan",
-    description="Splits an amount into interest-free monthly installments.",
+    description=(
+        "Calculates a preview of monthly installments. Nothing is applied or saved. "
+        "Call it only when the user gave the number of months and said which "
+        "amount to split. Never guess either one."
+    ),    
     parameters_json_schema={
         "type": "object",
         "properties": {

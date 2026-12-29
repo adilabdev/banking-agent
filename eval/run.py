@@ -1,4 +1,5 @@
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -15,7 +16,8 @@ DELAY_SECONDS = 10
 def main():
     load_dotenv()
     client = make_client()
-    scenarios = json.loads(SCENARIOS.read_text(encoding="utf-8"))
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else SCENARIOS
+    scenarios = json.loads(path.read_text(encoding="utf-8"))    
     passed = failed = errors = 0
 
     for scenario in scenarios:

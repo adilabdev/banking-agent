@@ -20,3 +20,7 @@ def test_scenario_ids_are_unique():
     scenarios = json.loads(SCENARIOS.read_text(encoding="utf-8"))
     ids = [scenario["id"] for scenario in scenarios]
     assert len(ids) == len(set(ids))
+    
+def test_reports_a_forbidden_call():
+    problems = check({"forbidden_calls": ["get_balance"]}, [CALL], "")
+    assert problems == ["forbidden call: get_balance"]

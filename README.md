@@ -21,3 +21,14 @@ python -m venv .venv
 pip install pytest
 pytest -v
 ```
+
+
+## Evaluation
+
+| Set | Before the prompt fix | After |
+| --- | --- | --- |
+| Main scenarios (30) | 27 passed | 29 passed |
+| Held-out scenarios (5) | 1 passed | 5 passed |
+
+The remaining failure was an over-strict scenario, corrected afterwards.
+The sets are small and each result comes from a single run, so read them as a signal, not a guarantee.

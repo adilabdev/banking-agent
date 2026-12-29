@@ -15,7 +15,12 @@ STEP_LIMIT_MESSAGE = "İsteğinizi tamamlayamadım. Lütfen daha basit bir şeki
 SYSTEM_PROMPT = (
     "You are a banking assistant. Always answer in Turkish. "
     "Amounts in tool results are already formatted. Copy them exactly. "
-    "Use only tool results for account data. Never invent numbers."
+    "Use only tool results for account data. Never invent numbers. "
+    "Before creating a payment plan, the user must state the number of months "
+    "and which amount to split. "
+    "If either is missing, do not create a plan: ask the user. "
+    "A payment plan is only a preview. Nothing is applied or saved, "
+    "so never say that it was."
 )
 
 
