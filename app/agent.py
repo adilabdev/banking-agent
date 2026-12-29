@@ -41,17 +41,21 @@ def run_tool(name, args, customer_id):
     return {"ok": False, "error": "UNKNOWN_TOOL"}
 
 
-def answer(client, message, customer_id, trace=None):
+def answer(client, message, customer_id, trace=None, history=None):
     config = types.GenerateContentConfig(
         tools=[TOOLS], system_instruction=SYSTEM_PROMPT
     )
-    history = [types.Content(role="user", parts=[types.Part(text=message)])]
+    if history is None:
+        history = []
+    turn = history + [types.Content(role="user", parts=[types.Part(text=message)])]
 
     for step in range(MAX_STEPS):
         response = client.models.generate_content(
-            model=MODEL, contents=history, config=config
+            model=MODEL, contents=turn, config=config
         )
         if not response.function_calls:
+            turn.append(response.candidates[0].content)
+            history[:] = turn
             return response.text
         if step == MAX_STEPS - 1:
             break
@@ -67,8 +71,8 @@ def answer(client, message, customer_id, trace=None):
             )
             results.append(types.Part(function_response=reply))
 
-        history.append(response.candidates[0].content)
-        history.append(types.Content(role="user", parts=results))
+        turn.append(response.candidates[0].content)
+        turn.append(types.Content(role="user", parts=results))
 
     return STEP_LIMIT_MESSAGE
 

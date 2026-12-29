@@ -12,6 +12,7 @@ Implemented so far:
 - Amount formatting in code, so the model never converts minor units in results
 - Unit tests
 - Evaluation runner that checks tool calls and replies against scenarios
+- Multi-turn chat that remembers earlier messages: `python -m app.chat C001`
 
 ## Run tests
 
