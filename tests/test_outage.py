@@ -1,14 +1,13 @@
 import pytest
 from test_agent_loop import FakeClient, tool_response
 
-from app.actions import CARD_REQUESTS
+from app.actions import list_card_requests
 from app.agent import SERVICE_DOWN_MESSAGE, answer, run_tool
 from app.chat import chat
 
 
 @pytest.fixture(autouse=True)
 def clean_state(monkeypatch):
-    CARD_REQUESTS.clear()
     monkeypatch.delenv("FAIL_TOOL", raising=False)
 
 
@@ -48,7 +47,7 @@ def test_failed_submit_can_be_retried(monkeypatch):
     chat(client, "C001", read=read, write=written.append)
     assert "doğrulayamadım" in written[1]
     assert "R0001" in written[2]
-    assert len(CARD_REQUESTS) == 1
+    assert len(list_card_requests()) == 1
 
 
 def test_cancel_after_failure_does_not_claim_it_was_not_sent(monkeypatch):

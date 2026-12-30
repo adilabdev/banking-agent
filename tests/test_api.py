@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from test_agent_loop import FakeClient, text_response, tool_response
 
 from app import api
-from app.actions import CARD_REQUESTS
+from app.actions import list_card_requests
 
 client = TestClient(api.app)
 C001 = {"Authorization": "Bearer test-token-c001"}
@@ -13,7 +13,6 @@ C002 = {"Authorization": "Bearer test-token-c002"}
 @pytest.fixture(autouse=True)
 def clean_state():
     api.SESSIONS.clear()
-    CARD_REQUESTS.clear()
     yield
     api.app.dependency_overrides.clear()
 
@@ -50,10 +49,10 @@ def test_rejects_blank_message():
 def test_card_request_is_confirmed_in_a_second_request():
     use_model(tool_response("request_card", {"card_type": "debit"}))
     assert "onaylıyor" in send("Banka kartı istiyorum").json()["reply"]
-    assert CARD_REQUESTS == []
+    assert list_card_requests() == []
 
     assert "R0001" in send("evet").json()["reply"]
-    assert CARD_REQUESTS[0]["customer_id"] == "C001"
+    assert list_card_requests()[0]["customer_id"] == "C001"
 
 
 def test_another_customer_cannot_confirm_it():
@@ -63,4 +62,4 @@ def test_another_customer_cannot_confirm_it():
     )
     send("Banka kartı istiyorum")
     send("evet", headers=C002)
-    assert CARD_REQUESTS == []
+    assert list_card_requests() == []

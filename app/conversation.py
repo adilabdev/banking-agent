@@ -1,4 +1,5 @@
 import threading
+import sqlite3
 
 from google.genai import types
 
@@ -37,7 +38,7 @@ def handle(client, customer_id, message, session):
         try:
             check_fault("submit_card_request")
             result = submit_card_request(customer_id, pending["card_type"])
-        except (ConnectionError, TimeoutError):
+        except (ConnectionError, TimeoutError, sqlite3.Error):
             pending["uncertain"] = True
             return UNKNOWN_OUTCOME_MESSAGE
         if result["created"]:

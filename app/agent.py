@@ -1,3 +1,4 @@
+import sqlite3
 import sys
 
 from dotenv import load_dotenv
@@ -57,7 +58,7 @@ def run_tool(name, args, customer_id):
             return open_ticket(customer_id, **args)
     except (TypeError, KeyError):
         return {"ok": False, "error": "INVALID_ARGUMENTS"}
-    except (ConnectionError, TimeoutError):
+    except (ConnectionError, TimeoutError, sqlite3.Error):
         return {"ok": False, "error": "SERVICE_UNAVAILABLE"}
     return {"ok": False, "error": "UNKNOWN_TOOL"}
 

@@ -1,19 +1,28 @@
+from contextlib import closing
+
+from app.db import connect
+
 REASONS = {"lost_or_stolen_card", "unrecognized_transaction", "wants_human", "card_cancellation"}
-TICKETS = []
 
 
 def open_ticket(customer_id, reason):
     if reason not in REASONS:
         return {"ok": False, "error": "INVALID_REASON"}
-    for ticket in TICKETS:
-        if (ticket["customer_id"], ticket["reason"]) == (customer_id, reason):
-            return {"ok": True, "ticket_id": ticket["ticket_id"], "reason": reason}
-    ticket_id = f"T{len(TICKETS) + 1:04d}"
-    TICKETS.append(
-        {"ticket_id": ticket_id, "customer_id": customer_id, "reason": reason}
-    )
-    return {"ok": True, "ticket_id": ticket_id, "reason": reason}
+    with closing(connect()) as db, db:
+        db.execute(
+            "INSERT OR IGNORE INTO tickets (customer_id, reason) VALUES (?, ?)",
+            (customer_id, reason),
+        )
+        row = db.execute(
+            "SELECT id FROM tickets WHERE customer_id = ? AND reason = ?",
+            (customer_id, reason),
+        ).fetchone()
+    return {"ok": True, "ticket_id": f"T{row['id']:04d}", "reason": reason}
 
+
+def list_tickets():
+    with closing(connect()) as db:
+        return [dict(row) for row in db.execute("SELECT * FROM tickets ORDER BY id")]
 
 def handoff_message(ticket):
     message = (

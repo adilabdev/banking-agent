@@ -1,36 +1,48 @@
+from contextlib import closing
+
+from app.db import connect
+
 CARD_NAMES = {"debit": "banka kartı", "credit": "kredi kartı"}
-CARD_REQUESTS = []
 
 
-def find_request(customer_id, card_type):
-    for request in CARD_REQUESTS:
-        if (request["customer_id"], request["card_type"]) == (customer_id, card_type):
-            return request
-    return None
+def format_request_id(number):
+    return f"R{number:04d}"
+
+
+def find_request(db, customer_id, card_type):
+    row = db.execute(
+        "SELECT id FROM card_requests WHERE customer_id = ? AND card_type = ?",
+        (customer_id, card_type),
+    ).fetchone()
+    return format_request_id(row["id"]) if row else None
 
 
 def prepare_card_request(customer_id, card_type):
     if card_type not in CARD_NAMES:
         return {"ok": False, "error": "INVALID_CARD_TYPE"}
-    existing = find_request(customer_id, card_type)
-    if existing:
-        return {
-            "ok": False,
-            "error": "ALREADY_REQUESTED",
-            "request_id": existing["request_id"],
-        }
+    with closing(connect()) as db:
+        request_id = find_request(db, customer_id, card_type)
+    if request_id:
+        return {"ok": False, "error": "ALREADY_REQUESTED", "request_id": request_id}
     return {"ok": True, "needs_confirmation": True, "card_type": card_type}
 
 
 def submit_card_request(customer_id, card_type):
-    existing = find_request(customer_id, card_type)
-    if existing:
-        return {"ok": True, "request_id": existing["request_id"], "created": False}
-    request_id = f"R{len(CARD_REQUESTS) + 1:04d}"
-    CARD_REQUESTS.append(
-        {"request_id": request_id, "customer_id": customer_id, "card_type": card_type}
-    )
-    return {"ok": True, "request_id": request_id, "created": True}
+    with closing(connect()) as db, db:
+        cursor = db.execute(
+            "INSERT OR IGNORE INTO card_requests (customer_id, card_type) "
+            "VALUES (?, ?)",
+            (customer_id, card_type),
+        )
+        created = cursor.rowcount == 1
+        request_id = find_request(db, customer_id, card_type)
+    return {"ok": True, "request_id": request_id, "created": created}
+
+
+def list_card_requests():
+    with closing(connect()) as db:
+        rows = db.execute("SELECT * FROM card_requests ORDER BY id")
+        return [dict(row) for row in rows]
 
 
 def confirmation_question(card_type):
