@@ -47,3 +47,12 @@ Fixes along the way:
 - One held-out case still fails at times: the model sends a placeholder month count, which the code rejects
 
 The sets are small and results vary between runs, so read them as a signal, not a guarantee.
+
+## Run the API
+
+```powershell
+python -m uvicorn app.api:app --reload
+```
+
+Open http://127.0.0.1:8000/docs, click Authorize and enter `test-token-c001`.
+These are fake tokens for local testing. Sessions are kept in memory.
