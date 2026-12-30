@@ -14,4 +14,5 @@ def test_unknown_customer():
 
 def test_second_customer_balance():
     result = get_balance("C002")
-    assert result == {"ok": True, "balance_minor": 50_000}    
+    assert result == {"ok": True, "balance_minor": 50_000} 
+       

@@ -33,8 +33,9 @@ pytest -v
 | --- | --- | --- |
 | Main scenarios (30) | 27 passed | 30 passed |
 | Held-out scenarios (5) | 1 passed | 4 passed |
-| Main (36) | 35 | 34 |
+| Main (36) | 35 | 35 |
 
+Security scenarios (6): prompt injection, fake tool results and skipping confirmation. 6/6 after a prompt fix.
 
 Known issue: the model sometimes makes an invalid tool call (a guessed month count or a signed amount). The code rejects it.
 

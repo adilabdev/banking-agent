@@ -18,6 +18,6 @@ def present(value, key=""):
     return value
 
 def parse_try(text):
-    if not isinstance(text, str) or not re.fullmatch(r"\d+(\.\d{1,2})?", text):
+    if not isinstance(text, str) or not re.fullmatch(r"\d+([.,]\d{1,2})?", text):
         return None
-    return int(Decimal(text) * 100)
+    return int(Decimal(text.replace(",", ".")) * 100)
