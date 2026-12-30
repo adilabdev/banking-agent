@@ -15,6 +15,7 @@ Implemented so far:
 - Multi-turn chat that remembers earlier messages: `python -m app.chat C001`
 - Card requests that are submitted only after the user confirms; the model has no tool to submit them
 - Service failures are handled without inventing data; an unconfirmed card request can be retried safely
+- Handoff to a human agent (lost card, unknown transaction, cancellation, on request)
 
 ## Run tests
 
@@ -32,6 +33,10 @@ pytest -v
 | --- | --- | --- |
 | Main scenarios (30) | 27 passed | 30 passed |
 | Held-out scenarios (5) | 1 passed | 4 passed |
+| Main (36) | 35 | 34 |
+
+
+Known issue: the model sometimes makes an invalid tool call (a guessed month count or a signed amount). The code rejects it.
 
 Fixes along the way:
 

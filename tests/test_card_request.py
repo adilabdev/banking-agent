@@ -61,7 +61,7 @@ def test_same_request_is_not_created_twice():
     
 def test_model_is_told_about_every_tool():
     names = [tool.name for tool in TOOLS.function_declarations]
-    assert names == ["get_balance", "get_transactions", "create_payment_plan", "request_card"]
+    assert names == ["get_balance", "get_transactions", "create_payment_plan", "request_card", "escalate_to_human"]
     
     
 def test_unclear_answer_asks_again():

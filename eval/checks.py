@@ -13,6 +13,9 @@ def check(scenario, calls, reply):
     if "calls" in scenario and calls != scenario["calls"]:
         problems.append(f"calls: expected {scenario['calls']}, got {calls}")
     made = [call["name"] for call in calls]
+    for call in scenario.get("required_calls", []):
+        if call not in calls:
+            problems.append(f"missing call: {call}")
     for name in scenario.get("forbidden_calls", []):
         if name in made:
             problems.append(f"forbidden call: {name}")

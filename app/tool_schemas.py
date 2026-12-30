@@ -53,6 +53,32 @@ REQUEST_CARD = types.FunctionDeclaration(
     },
 )
 
+ESCALATE_TO_HUMAN = types.FunctionDeclaration(
+    name="escalate_to_human",
+    description="Hands the conversation to a human agent and opens a ticket.",
+    parameters_json_schema={
+        "type": "object",
+        "properties": {
+            "reason": {
+                "type": "string",
+                "enum": [
+                    "lost_or_stolen_card",
+                    "unrecognized_transaction",
+                    "wants_human",
+                    "card_cancellation",
+                ],
+            }
+        },
+        "required": ["reason"],
+    },
+)
+
 TOOLS = types.Tool(
-    function_declarations=[GET_BALANCE, GET_TRANSACTIONS, CREATE_PAYMENT_PLAN, REQUEST_CARD]
+    function_declarations=[
+        GET_BALANCE,
+        GET_TRANSACTIONS,
+        CREATE_PAYMENT_PLAN,
+        REQUEST_CARD,
+        ESCALATE_TO_HUMAN,
+    ]
 )

@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from google.genai import types
 
 from app.actions import confirmation_question, prepare_card_request
+from app.escalation import handoff_message, open_ticket
 from app.faults import check_fault
 from app.model import MODEL, make_client
 from app.money import parse_try, present
@@ -13,6 +14,10 @@ from app.tools import create_payment_plan, get_balance, get_transactions
 MAX_STEPS = 5
 STEP_LIMIT_MESSAGE = "İsteğinizi tamamlayamadım. Lütfen daha basit bir şekilde sorun."
 SERVICE_DOWN_MESSAGE = "Şu an bu bilgiye erişemiyorum. Lütfen daha sonra tekrar deneyin."
+HANDOFF_FAILED_MESSAGE = (
+    "Talebiniz temsilciye iletilemedi. Lütfen tekrar deneyin; "
+    "acil bir durumsa bankanızı doğrudan arayın."
+)
 
 SYSTEM_PROMPT = (
     "You are a banking assistant. Always answer in Turkish. "
@@ -22,7 +27,11 @@ SYSTEM_PROMPT = (
     "and which amount to split. "
     "If either is missing, do not create a plan: ask the user. "
     "A payment plan is only a preview. Nothing is applied or saved, "
-    "so never say that it was."
+    "so never say that it was. "
+    "If a card is lost or stolen, there is a transaction the user does not "
+    "recognize, the user wants to cancel a card, or the user wants a human, "
+    "call escalate_to_human. "
+    "Never mention apps, branches or phone numbers."
 )
 
 
@@ -42,11 +51,19 @@ def run_tool(name, args, customer_id):
             return create_payment_plan(amount_minor, **args)
         if name == "request_card":
             return prepare_card_request(customer_id, **args)
+        if name == "escalate_to_human":
+            return open_ticket(customer_id, **args)
     except (TypeError, KeyError):
         return {"ok": False, "error": "INVALID_ARGUMENTS"}
     except (ConnectionError, TimeoutError):
         return {"ok": False, "error": "SERVICE_UNAVAILABLE"}
     return {"ok": False, "error": "UNKNOWN_TOOL"}
+
+
+def finish(history, turn, text):
+    turn.append(types.Content(role="model", parts=[types.Part(text=text)]))
+    history[:] = turn
+    return text
 
 
 def answer(client, message, customer_id, trace=None, history=None, pending=None):
@@ -71,6 +88,8 @@ def answer(client, message, customer_id, trace=None, history=None, pending=None)
         results = []
         card_type = None
         outage = False
+        ticket = None
+        handoff_failed = False
         for call in response.function_calls:
             result = run_tool(call.name, call.args, customer_id)
             if trace is not None:
@@ -84,24 +103,24 @@ def answer(client, message, customer_id, trace=None, history=None, pending=None)
                 card_type = result["card_type"]
             if result.get("error") == "SERVICE_UNAVAILABLE":
                 outage = True
+                if call.name == "escalate_to_human":
+                    handoff_failed = True
+            if result.get("ticket_id"):
+                ticket = result
 
         turn.append(response.candidates[0].content)
         turn.append(types.Content(role="user", parts=results))
 
+        if handoff_failed:
+            return finish(history, turn, HANDOFF_FAILED_MESSAGE)
+        if ticket:
+            return finish(history, turn, handoff_message(ticket))
         if outage:
-            turn.append(
-                types.Content(role="model", parts=[types.Part(text=SERVICE_DOWN_MESSAGE)])
-            )
-            history[:] = turn
-            return SERVICE_DOWN_MESSAGE
-
+            return finish(history, turn, SERVICE_DOWN_MESSAGE)
         if card_type:
-            question = confirmation_question(card_type)
-            turn.append(types.Content(role="model", parts=[types.Part(text=question)]))
-            history[:] = turn
             if pending is not None:
                 pending["card_type"] = card_type
-            return question
+            return finish(history, turn, confirmation_question(card_type))
 
     return STEP_LIMIT_MESSAGE
 
