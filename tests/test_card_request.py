@@ -70,3 +70,11 @@ def test_unclear_answer_asks_again():
     assert written[-1] == "Ajan: Başvuru gönderilmedi."
     assert CARD_REQUESTS == []
     
+def test_existing_request_does_not_ask_again():
+    submit_card_request("C001", "debit")
+    result = run_tool("request_card", {"card_type": "debit"}, "C001")
+    assert result["error"] == "ALREADY_REQUESTED"
+    assert result["request_id"] == "R0001"
+    assert run_tool("request_card", {"card_type": "credit"}, "C001")["needs_confirmation"]
+    
+    
