@@ -14,7 +14,7 @@ Implemented so far:
 - Evaluation runner that checks tool calls and replies against scenarios
 - Multi-turn chat that remembers earlier messages: `python -m app.chat C001`
 - Card requests that are submitted only after the user confirms; the model has no tool to submit them
-
+- Service failures are handled without inventing data; an unconfirmed card request can be retried safely
 
 ## Run tests
 
