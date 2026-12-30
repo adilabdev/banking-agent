@@ -3,6 +3,7 @@ import sys
 from dotenv import load_dotenv
 from google.genai import types
 
+from app.actions import confirmation_question, prepare_card_request
 from app.model import MODEL, make_client
 from app.money import parse_try, present
 from app.tool_schemas import TOOLS
@@ -36,12 +37,14 @@ def run_tool(name, args, customer_id):
             if amount_minor is None:
                 return {"ok": False, "error": "INVALID_AMOUNT"}
             return create_payment_plan(amount_minor, **args)
+        if name == "request_card":
+            return prepare_card_request(customer_id, **args)
     except (TypeError, KeyError):
         return {"ok": False, "error": "INVALID_ARGUMENTS"}
     return {"ok": False, "error": "UNKNOWN_TOOL"}
 
 
-def answer(client, message, customer_id, trace=None, history=None):
+def answer(client, message, customer_id, trace=None, history=None, pending=None):
     config = types.GenerateContentConfig(
         tools=[TOOLS], system_instruction=SYSTEM_PROMPT
     )
@@ -61,6 +64,7 @@ def answer(client, message, customer_id, trace=None, history=None):
             break
 
         results = []
+        card_type = None
         for call in response.function_calls:
             result = run_tool(call.name, call.args, customer_id)
             if trace is not None:
@@ -70,9 +74,19 @@ def answer(client, message, customer_id, trace=None, history=None):
                 id=call.id, name=call.name, response=present(result)
             )
             results.append(types.Part(function_response=reply))
+            if result.get("needs_confirmation"):
+                card_type = result["card_type"]
 
         turn.append(response.candidates[0].content)
         turn.append(types.Content(role="user", parts=results))
+
+        if card_type:
+            question = confirmation_question(card_type)
+            turn.append(types.Content(role="model", parts=[types.Part(text=question)]))
+            history[:] = turn
+            if pending is not None:
+                pending["card_type"] = card_type
+            return question
 
     return STEP_LIMIT_MESSAGE
 

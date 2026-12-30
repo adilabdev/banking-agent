@@ -40,6 +40,19 @@ CREATE_PAYMENT_PLAN = types.FunctionDeclaration(
     },
 )
 
+REQUEST_CARD = types.FunctionDeclaration(
+    name="request_card",
+    description=(
+        "Prepares a new card application. It is not submitted until the user "
+        "confirms. Call only when the user asks for a card and said which type."
+    ),
+    parameters_json_schema={
+        "type": "object",
+        "properties": {"card_type": {"type": "string", "enum": ["debit", "credit"]}},
+        "required": ["card_type"],
+    },
+)
+
 TOOLS = types.Tool(
-    function_declarations=[GET_BALANCE, GET_TRANSACTIONS, CREATE_PAYMENT_PLAN]
+    function_declarations=[GET_BALANCE, GET_TRANSACTIONS, CREATE_PAYMENT_PLAN, REQUEST_CARD]
 )
