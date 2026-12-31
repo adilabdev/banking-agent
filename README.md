@@ -1,4 +1,5 @@
 # Banking AI Agent
+![tests](https://github.com/adilabdev/banking-agent/actions/workflows/tests.yml/badge.svg)
 
 A learning project: a tool-calling banking agent that works on fake data only.
 
