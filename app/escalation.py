@@ -14,11 +14,19 @@ def open_ticket(customer_id, reason):
             (customer_id, reason),
         )
         row = db.execute(
-            "SELECT id FROM tickets WHERE customer_id = ? AND reason = ?",
+            "SELECT id FROM tickets "
+            "WHERE customer_id = ? AND reason = ? AND status = 'open'",
             (customer_id, reason),
         ).fetchone()
     return {"ok": True, "ticket_id": f"T{row['id']:04d}", "reason": reason}
 
+def close_ticket(number):
+    with closing(connect()) as db, db:
+        cursor = db.execute(
+            "UPDATE tickets SET status = 'closed' WHERE id = ? AND status = 'open'",
+            (number,),
+        )
+    return cursor.rowcount == 1
 
 def list_tickets():
     with closing(connect()) as db:
