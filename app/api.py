@@ -1,7 +1,9 @@
 from functools import lru_cache
+from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from google.genai import errors
 from pydantic import BaseModel, ConfigDict, Field
@@ -17,7 +19,7 @@ app = FastAPI(title="Banking Agent")
 bearer = HTTPBearer(auto_error=False)
 # One conversation per customer, kept in memory until the server stops.
 SESSIONS = {}
-
+PAGE = Path(__file__).with_name("static") / "index.html"
 
 class ChatRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -41,6 +43,9 @@ def get_customer_id(
         raise HTTPException(status_code=401, detail="Invalid token")
     return TOKENS[token]
 
+@app.get("/")
+def page():
+    return FileResponse(PAGE)
 
 @app.post("/chat", response_model=ChatResponse)
 def chat(

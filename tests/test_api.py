@@ -63,3 +63,8 @@ def test_another_customer_cannot_confirm_it():
     send("Banka kartı istiyorum")
     send("evet", headers=C002)
     assert list_card_requests() == []
+    
+def test_serves_the_chat_page():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Banking Agent" in response.text

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banking Agent</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+    #log p { padding: 0.6rem; border-radius: 8px; background: #eee; white-space: pre-wrap; }
+    #log p.me { background: #d6e8ff; text-align: right; }
+    form { display: flex; gap: 0.5rem; }
+    #message { flex: 1; }
+    input, button { padding: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Banking Agent</h1>
+  <p>Test token: <input id="token" value="test-token-c001"></p>
+  <div id="log"></div>
+  <form id="form">
+    <input id="message" autocomplete="off" maxlength="1000" placeholder="Mesajınız">
+    <button>Gönder</button>
+  </form>
+  <script>
+    const form = document.getElementById("form");
+    const input = document.getElementById("message");
+    const button = form.querySelector("button");
+    const log = document.getElementById("log");
+
+    function show(text, who) {
+      const line = document.createElement("p");
+      line.className = who;
+      line.textContent = text;
+      log.appendChild(line);
+      line.scrollIntoView();
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const message = input.value.trim();
+      if (!message) return;
+      show(message, "me");
+      input.value = "";
+      button.disabled = true;
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + document.getElementById("token").value,
+          },
+          body: JSON.stringify({ message }),
+        });
+        if (response.status === 401) {
+          show("Geçersiz token.", "agent");
+        } else if (!response.ok) {
+          show("Şu an yanıt veremiyorum, lütfen tekrar deneyin.", "agent");
+        } else {
+          show((await response.json()).reply, "agent");
+        }
+      } catch (error) {
+        show("Sunucuya ulaşılamıyor.", "agent");
+      }
+      button.disabled = false;
+      input.focus();
+    });
+  </script>
+</body>
+</html>
