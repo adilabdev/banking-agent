@@ -13,7 +13,7 @@ def make_client(delay=2.0, base_url=None, api_key=None):
 
 def ask(prompt):
     load_dotenv()
-    client = make.client()
+    client = make_client()
     response = client.models.generate_content(model=MODEL, contents=prompt)
     return response.text
 
